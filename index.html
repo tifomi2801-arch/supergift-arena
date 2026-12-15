@@ -13,6 +13,10 @@ body{padding:12px 12px 110px;overflow-x:hidden}
 .avatar{width:42px;height:42px;border-radius:14px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex-shrink:0}
 .uname{font-weight:800;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uid{font-size:11px;color:#9ca3af;font-weight:600;margin-top:1px}
+.admin-line{display:flex;align-items:center;gap:6px;margin-top:4px}
+.admin-tag{font-size:9px;font-weight:900;letter-spacing:.5px;background:#facc15;color:#000;padding:2px 6px;border-radius:5px}
+.admin-panel-btn{font-size:9px;font-weight:900;background:#1a1a1a;color:#fff;border:1px solid #facc15;padding:2px 7px;border-radius:5px;cursor:pointer}
+.admin-panel-btn:active{transform:scale(.96)}
 .wallet{display:flex;align-items:center;gap:7px;background:#111;border:1px solid rgba(250,204,21,.55);padding:8px 12px;border-radius:14px;font-weight:900;font-size:14px;color:#facc15;white-space:nowrap}
 .star-svg{width:22px;height:22px;display:block;flex-shrink:0;transform:rotate(5deg);transform-origin:center}
 .gift-price .star-svg{width:18px;height:18px}
@@ -46,6 +50,18 @@ body{padding:12px 12px 110px;overflow-x:hidden}
 .nav-item.active{color:#fff;background:#141414;box-shadow:inset 0 0 0 1px #333}
 .hidden{display:none!important}
 .empty-msg{text-align:center;padding:28px 14px;color:#9ca3af;font-size:13px;font-weight:600}
+
+/* Админ-панель */
+.adm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:300}
+.adm-overlay.open{display:flex}
+.adm-box{width:100%;max-width:360px;background:#0a0a0a;border:1px solid #facc15;border-radius:18px;padding:16px}
+.adm-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.adm-title{font-size:15px;font-weight:900;color:#facc15;letter-spacing:.5px}
+.adm-close{background:#1a1a1a;color:#fff;border:1px solid #333;width:30px;height:30px;border-radius:9px;font-weight:900;font-size:15px;cursor:pointer}
+.adm-input{width:100%;background:#111;border:1px solid #333;border-radius:12px;padding:10px;color:#fff;font-weight:800;font-size:14px;margin-bottom:8px;outline:none}
+.adm-btn{width:100%;min-height:42px;border:none;border-radius:12px;background:#facc15;color:#000;font-weight:900;font-size:14px;cursor:pointer;margin-bottom:8px}
+.adm-btn.sec{background:#141414;color:#fff;border:1px solid #333}
+.adm-msg{font-size:12px;font-weight:800;text-align:center;min-height:18px;color:#4ade80;margin-top:4px}
 </style>
 </head>
 <body>
@@ -91,6 +107,10 @@ body{padding:12px 12px 110px;overflow-x:hidden}
     <div style="min-width:0">
       <div class="uname" id="uname">Игрок</div>
       <div class="uid" id="uid">ID: demo</div>
+      <div class="admin-line hidden" id="admin-line">
+        <span class="admin-tag">АДМИНИСТРАТОР</span>
+        <button class="admin-panel-btn" type="button" onclick="openAdmin()">АДМИНКА</button>
+      </div>
     </div>
   </div>
   <div class="wallet">
@@ -148,8 +168,25 @@ body{padding:12px 12px 110px;overflow-x:hidden}
   </div>
 </nav>
 
+<!-- Админ-панель -->
+<div class="adm-overlay" id="adm-overlay">
+  <div class="adm-box">
+    <div class="adm-top">
+      <div class="adm-title">АДМИН ПАНЕЛЬ</div>
+      <button class="adm-close" type="button" onclick="closeAdmin()">✕</button>
+    </div>
+    <input class="adm-input" id="adm-id" placeholder="ID игрока (например 7043503013)">
+    <input class="adm-input" id="adm-amount" type="number" value="1000" placeholder="Количество звёзд">
+    <button class="adm-btn" type="button" onclick="giveStars()">Выдать звёзды</button>
+    <button class="adm-btn sec" type="button" onclick="giveSelf()">+1000 звёзд себе</button>
+    <div class="adm-msg" id="adm-msg"></div>
+  </div>
+</div>
+
 <script>
 (function(){
+  var ADMIN_IDS=['5812777078','7043503013'];
+
   function getUser(){
     try{
       if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user)
@@ -177,11 +214,20 @@ body{padding:12px 12px 110px;overflow-x:hidden}
     }catch(e){}
     return null;
   }
+
   var user=getUser();
+  var userId=user?String(user.id):'demo';
+  var isAdmin=ADMIN_IDS.indexOf(userId)!==-1;
+
   if(user){
     document.getElementById('uname').textContent=user.first_name||'Игрок';
     document.getElementById('uid').textContent='ID: '+user.id;
     document.getElementById('avatar').textContent=(user.first_name||'U').charAt(0).toUpperCase();
+  }
+
+  if(isAdmin){
+    document.getElementById('admin-line').classList.remove('hidden');
+    document.getElementById('adm-id').value=userId;
   }
 
   var CATALOG=[
@@ -189,10 +235,15 @@ body{padding:12px 12px 110px;overflow-x:hidden}
     {id:7,name:'Telegram Backpack',img:'https://i.ibb.co/rfNqqcf3/images.jpg',rarity:'legend',price:300,label:'Legend'}
   ];
   var KEY='supergift_arena_v1';
-  var st={balance:1500,inventory:[]};
+  var st={balance:1500,inventory:[],otherBalances:{}};
   try{
     var raw=localStorage.getItem(KEY);
-    if(raw){var p=JSON.parse(raw);st.balance=typeof p.balance==='number'?p.balance:1500;st.inventory=Array.isArray(p.inventory)?p.inventory:[];}
+    if(raw){
+      var p=JSON.parse(raw);
+      st.balance=typeof p.balance==='number'?p.balance:1500;
+      st.inventory=Array.isArray(p.inventory)?p.inventory:[];
+      st.otherBalances=(p.otherBalances&&typeof p.otherBalances==='object')?p.otherBalances:{};
+    }
   }catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
   function upd(){document.getElementById('balance').textContent=st.balance;}
@@ -233,6 +284,42 @@ body{padding:12px 12px 110px;overflow-x:hidden}
   }
   var nav=document.querySelectorAll('.nav-item');
   for(var j=0;j<nav.length;j++)nav[j].onclick=function(){tab(this.getAttribute('data-tab'));};
+
+  /* Админка */
+  window.openAdmin=function(){
+    if(!isAdmin)return;
+    document.getElementById('adm-msg').textContent='';
+    document.getElementById('adm-id').value=userId;
+    document.getElementById('adm-overlay').classList.add('open');
+  };
+  window.closeAdmin=function(){
+    document.getElementById('adm-overlay').classList.remove('open');
+  };
+  window.giveStars=function(){
+    if(!isAdmin)return;
+    var targetId=(document.getElementById('adm-id').value||'').trim();
+    var amount=Number(document.getElementById('adm-amount').value)||0;
+    var msg=document.getElementById('adm-msg');
+    if(!targetId){msg.textContent='Введи ID игрока';msg.style.color='#f87171';return;}
+    if(amount<=0){msg.textContent='Введи количество больше 0';msg.style.color='#f87171';return;}
+    if(targetId===userId){
+      st.balance+=amount;
+    }else{
+      st.otherBalances[targetId]=(Number(st.otherBalances[targetId])||0)+amount;
+    }
+    save();upd();
+    msg.textContent='Выдано '+amount+'★ игроку '+targetId;
+    msg.style.color='#4ade80';
+  };
+  window.giveSelf=function(){
+    if(!isAdmin)return;
+    st.balance+=1000;
+    save();upd();
+    var msg=document.getElementById('adm-msg');
+    msg.textContent='Начислено +1000★ себе';
+    msg.style.color='#4ade80';
+  };
+
   upd();renderShop();renderInv();
 })();
 </script>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SuperGift Arena</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{background:#000!important;color:#fff;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+body{padding:12px 12px 110px;overflow-x:hidden}
+.topbar{display:flex;justify-content:space-between;align-items:center;background:#0a0a0a;border:1px solid #222;border-radius:18px;padding:10px 12px;margin-bottom:14px;gap:8px}
+.profile{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{width:42px;height:42px;border-radius:14px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex-shrink:0}
+.uname{font-weight:800;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uid{font-size:11px;color:#9ca3af;font-weight:600;margin-top:1px}
+.wallet{display:flex;align-items:center;gap:7px;background:#111;border:1px solid rgba(250,204,21,.55);padding:8px 12px;border-radius:14px;font-weight:900;font-size:14px;color:#facc15;white-space:nowrap}
+.star-svg{width:22px;height:22px;display:block;flex-shrink:0;transform:rotate(5deg);transform-origin:center}
+.gift-price .star-svg{width:18px;height:18px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 10px}
+.section-title{font-size:16px;font-weight:900;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+.title-icon{width:30px;height:30px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:3px;overflow:hidden}
+.title-icon svg{width:24px;height:24px;fill:#000}
+.title-icon.icon-cart-title svg{transform:translateX(-1.5px)}
+.title-icon img{width:100%;height:100%;object-fit:contain;display:block;border-radius:4px}
+.badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;background:#111;color:#fff;border:1px solid #333}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{position:relative;background:#0a0a0a;border:1px solid #222;border-radius:18px;padding:12px 10px 10px;text-align:center;overflow:hidden}
+.card:active{transform:scale(.97)}
+.card.common{border-color:#2a2a2a}
+.card.legend{border-color:rgba(250,204,21,.65)}
+.rarity-tag{position:absolute;top:8px;left:8px;font-size:9px;font-weight:800;text-transform:uppercase;padding:2px 6px;border-radius:6px;letter-spacing:.5px}
+.common .rarity-tag{background:#334155;color:#cbd5e1}
+.legend .rarity-tag{background:#a16207;color:#fef9c3}
+.gift-art{width:82px;height:82px;margin:14px auto 8px;display:flex;align-items:center;justify-content:center;border-radius:20px;background:#000;overflow:hidden}
+.gift-art img{width:68px;height:68px;object-fit:contain;display:block;background:transparent;filter:url(#removeWhiteBg)}
+.gift-name{font-size:13px;font-weight:800;margin-bottom:2px}
+.gift-price{font-size:13px;font-weight:900;color:#facc15;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:5px}
+.btn{width:100%;min-height:40px;border:none;border-radius:12px;font-family:inherit;font-weight:800;font-size:13px;background:#fff;color:#000;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.bottom-nav{position:fixed;left:10px;right:10px;bottom:10px;height:84px;background:#000;border:1px solid #1f1f1f;border-radius:26px;display:flex;align-items:center;justify-content:space-around;padding:0 8px;z-index:100}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 0;border-radius:16px;color:#6b7280;font-size:11px;font-weight:800;cursor:pointer}
+.nav-item .nav-icon{width:42px;height:42px;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:4px;overflow:hidden}
+.nav-item .nav-icon svg{width:34px;height:34px;fill:#000}
+.nav-item .nav-icon img{width:100%;height:100%;object-fit:contain;display:block;border-radius:8px}
+.icon-cart svg{transform:translateX(-2.5px)}
+.nav-item.active{color:#fff;background:#141414;box-shadow:inset 0 0 0 1px #333}
+.hidden{display:none!important}
+.empty-msg{text-align:center;padding:28px 14px;color:#9ca3af;font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <filter id="removeWhiteBg" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -1.6 -1.6 -1.6 0 4.3"/>
+    </filter>
+  </defs>
+  <symbol id="ic-star" viewBox="0 0 64 64">
+    <polygon points="32,8 38.5,23.5 56,25 42.5,36 46.5,54 32,44 17.5,54 21.5,36 8,25 25.5,23.5" transform="translate(0,4)" fill="#A16207" stroke="#A16207" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="32,8 38.5,23.5 56,25 42.5,36 46.5,54 32,44 17.5,54 21.5,36 8,25 25.5,23.5" transform="translate(0,2)" fill="#CA8A04" stroke="#CA8A04" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="32,8 38.5,23.5 56,25 42.5,36 46.5,54 32,44 17.5,54 21.5,36 8,25 25.5,23.5" fill="#FACC15" stroke="#FACC15" stroke-width="4" stroke-linejoin="round"/>
+    <polygon points="32,10 32,30 26,24" fill="#FEF08A"/>
+    <polygon points="26,24 32,30 10,25.5" fill="#FEF08A"/>
+    <polygon points="32,30 23,37 19,51.5 32,42.5" fill="#FEF08A"/>
+    <polygon points="32,30 37.5,24 54,25.5 32,30" fill="#EAB308"/>
+    <polygon points="32,30 54,25.5 41,36 44.5,51.5 32,42.5" fill="#EAB308"/>
+    <polygon points="32,20 39,30 35,39 29,39 25,30" fill="#FEF9C3"/>
+    <polygon points="32,20 39,30 32,30" fill="#FDE047"/>
+    <polygon points="32,30 35,39 29,39 25,30" fill="#FACC15"/>
+  </symbol>
+  <symbol id="ic-game" viewBox="0 0 24 24">
+    <path d="M17 7H7a5 5 0 0 0-4.9 6l.7 4.1A2.5 2.5 0 0 0 7.7 18.3L9 16h6l1.3 2.3a2.5 2.5 0 0 0 4.9-1.2l.7-4.1A5 5 0 0 0 17 7zm-9.5 7H6v-1.5h1.5V11H9v1.5h1.5V14H9v1.5H7.5V14zm8.2 1.3a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm1.8-3a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/>
+  </symbol>
+  <symbol id="ic-cart" viewBox="0 0 64 64">
+    <path d="M12 16h7.5l2 5" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20 21h38l-5 22H24.5L20 21z" fill="none" stroke="#000" stroke-width="4.5" stroke-linejoin="round"/>
+    <line x1="29" y1="21" x2="31" y2="43" stroke="#000" stroke-width="3.8"/>
+    <line x1="39" y1="21" x2="39" y2="43" stroke="#000" stroke-width="3.8"/>
+    <line x1="49" y1="21" x2="47" y2="43" stroke="#000" stroke-width="3.8"/>
+    <line x1="22" y1="32" x2="55.5" y2="32" stroke="#000" stroke-width="3.8"/>
+    <path d="M22 43l1.5 6.5h23" fill="none" stroke="#000" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="27.5" cy="56.5" r="4.2" fill="#000"/>
+    <circle cx="45.5" cy="56.5" r="4.2" fill="#000"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <div class="profile">
+    <div class="avatar" id="avatar">G</div>
+    <div style="min-width:0">
+      <div class="uname" id="uname">Игрок</div>
+      <div class="uid" id="uid">ID: demo</div>
+    </div>
+  </div>
+  <div class="wallet">
+    <svg class="star-svg"><use href="#ic-star"/></svg>
+    <span id="balance">1500</span>
+  </div>
+</header>
+
+<section id="view-game">
+  <div class="section-head">
+    <div class="section-title">
+      <div class="title-icon"><svg><use href="#ic-game"/></svg></div>
+      Игры
+    </div>
+  </div>
+</section>
+
+<section id="view-shop" class="hidden">
+  <div class="section-head">
+    <div class="section-title">
+      <div class="title-icon icon-cart-title"><svg><use href="#ic-cart"/></svg></div>
+      Магазин подарков
+    </div>
+    <div class="badge">Редкие дропы</div>
+  </div>
+  <div class="grid" id="shop-grid"></div>
+</section>
+
+<section id="view-inventory" class="hidden">
+  <div class="section-head">
+    <div class="section-title">
+      <div class="title-icon">
+        <img src="https://i.ibb.co/rfNqqcf3/images.jpg" alt="backpack">
+      </div>
+      Инвентарь
+    </div>
+    <div class="badge" id="inv-count">0 шт.</div>
+  </div>
+  <div class="grid" id="inv-grid"></div>
+  <div class="empty-msg hidden" id="inv-empty">Инвентарь пуст. Купи подарки в магазине.</div>
+</section>
+
+<nav class="bottom-nav">
+  <div class="nav-item active" data-tab="game">
+    <div class="nav-icon"><svg><use href="#ic-game"/></svg></div>
+    <span>Игры</span>
+  </div>
+  <div class="nav-item" data-tab="shop">
+    <div class="nav-icon icon-cart"><svg><use href="#ic-cart"/></svg></div>
+    <span>Магазин</span>
+  </div>
+  <div class="nav-item" data-tab="inventory">
+    <div class="nav-icon"><img src="https://i.ibb.co/rfNqqcf3/images.jpg" alt="backpack"></div>
+    <span>Инвентарь</span>
+  </div>
+</nav>
+
+<script>
+(function(){
+  function getUser(){
+    try{
+      if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initDataUnsafe&&window.Telegram.WebApp.initDataUnsafe.user)
+        return window.Telegram.WebApp.initDataUnsafe.user;
+    }catch(e){}
+    try{
+      var h=window.location.hash?window.location.hash.slice(1):'';
+      if(h){
+        var p=new URLSearchParams(h).get('tgWebAppData');
+        if(p){
+          var u=new URLSearchParams(p).get('user');
+          if(u)return JSON.parse(u);
+        }
+      }
+    }catch(e){}
+    try{
+      var sp=new URLSearchParams(window.location.search);
+      var d=sp.get('tgWebAppData')||sp.get('initData');
+      if(d){
+        var u2=new URLSearchParams(d).get('user');
+        if(u2)return JSON.parse(u2);
+      }
+      var idp=sp.get('id')||sp.get('user_id');
+      if(idp)return {id:idp,first_name:'Игрок'};
+    }catch(e){}
+    return null;
+  }
+  var user=getUser();
+  if(user){
+    document.getElementById('uname').textContent=user.first_name||'Игрок';
+    document.getElementById('uid').textContent='ID: '+user.id;
+    document.getElementById('avatar').textContent=(user.first_name||'U').charAt(0).toUpperCase();
+  }
+
+  var CATALOG=[
+    {id:8,name:'Teddy Bear',img:'https://i.ibb.co/VYYFXtZv/images-1.jpg',rarity:'common',price:15,label:'Common'},
+    {id:7,name:'Telegram Backpack',img:'https://i.ibb.co/rfNqqcf3/images.jpg',rarity:'legend',price:300,label:'Legend'}
+  ];
+  var KEY='supergift_arena_v1';
+  var st={balance:1500,inventory:[]};
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){var p=JSON.parse(raw);st.balance=typeof p.balance==='number'?p.balance:1500;st.inventory=Array.isArray(p.inventory)?p.inventory:[];}
+  }catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function upd(){document.getElementById('balance').textContent=st.balance;}
+  function star(){return '<svg class="star-svg"><use href="#ic-star"/></svg>';}
+  function find(id){for(var i=0;i<CATALOG.length;i++)if(CATALOG[i].id===id)return CATALOG[i];return null;}
+
+  function renderShop(){
+    var h='';
+    for(var i=0;i<CATALOG.length;i++){
+      var g=CATALOG[i];
+      h+='<div class="card '+g.rarity+'"><span class="rarity-tag">'+g.label+'</span><div class="gift-art"><img src="'+g.img+'"></div><div class="gift-name">'+g.name+'</div><div class="gift-price">'+star()+g.price+'</div><button class="btn" onclick="buy('+g.id+')">Купить</button></div>';
+    }
+    document.getElementById('shop-grid').innerHTML=h;
+  }
+  window.buy=function(id){
+    var g=find(id);if(!g)return;
+    if(st.balance<g.price){alert('Недостаточно звёзд');return;}
+    st.balance-=g.price;
+    st.inventory.push({giftId:g.id,uid:Date.now()+Math.random()});
+    save();upd();renderInv();
+  };
+  function renderInv(){
+    var el=document.getElementById('inv-grid'),em=document.getElementById('inv-empty');
+    document.getElementById('inv-count').textContent=st.inventory.length+' шт.';
+    if(!st.inventory.length){el.innerHTML='';em.classList.remove('hidden');return;}
+    em.classList.add('hidden');
+    var h='';
+    for(var i=0;i<st.inventory.length;i++){
+      var g=find(st.inventory[i].giftId);if(!g)continue;
+      h+='<div class="card '+g.rarity+'"><span class="rarity-tag">'+g.label+'</span><div class="gift-art"><img src="'+g.img+'"></div><div class="gift-name">'+g.name+'</div><div class="gift-price">'+star()+g.price+'</div></div>';
+    }
+    el.innerHTML=h;
+  }
+  function tab(t){
+    var n=document.querySelectorAll('.nav-item');
+    for(var i=0;i<n.length;i++)n[i].classList.toggle('active',n[i].getAttribute('data-tab')===t);
+    ['game','shop','inventory'].forEach(function(v){document.getElementById('view-'+v).classList.toggle('hidden',v!==t);});
+  }
+  var nav=document.querySelectorAll('.nav-item');
+  for(var j=0;j<nav.length;j++)nav[j].onclick=function(){tab(this.getAttribute('data-tab'));};
+  upd();renderShop();renderInv();
+})();
+</script>
+</body>
+</html>
